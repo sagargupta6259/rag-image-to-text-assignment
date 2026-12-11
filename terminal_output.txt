@@ -1,0 +1,179 @@
+========== STEP 0: RUN INFO ==========
+Student / team : Sagar Kumar Gupta (R-001)
+Document       : graphs_course_scanned.pdf
+Python version : 3.13.9
+Libraries      : pymupdf==2.2, pytesseract==0.3.13, sentence-transformers==6.3.0, chromadb==1.5.9, rank-bm25==0.2.2
+OCR engine     : Tesseract 5.5.5
+LLM used       : none (best passage returned as the answer)
+Run started    : 2026-12-11 15:23:29
+
+
+========== STEP 1: LOAD & EXTRACT (IMAGE TO TEXT) ==========
+File: graphs_course_scanned.pdf
+Pages loaded: 14
+Page | Text layer chars | Images | OCR chars | Method
+1    | 0                | 1      | 2044      | OCR (Tesseract, 300 dpi)
+2    | 0                | 1      | 944       | OCR (Tesseract, 300 dpi)
+3    | 0                | 1      | 1094      | OCR (Tesseract, 300 dpi)
+4    | 0                | 1      | 1537      | OCR (Tesseract, 300 dpi)
+5    | 0                | 1      | 1850      | OCR (Tesseract, 300 dpi)
+6    | 0                | 1      | 1251      | OCR (Tesseract, 300 dpi)
+7    | 0                | 1      | 1490      | OCR (Tesseract, 300 dpi)
+8    | 0                | 1      | 1119      | OCR (Tesseract, 300 dpi)
+9    | 0                | 1      | 1274      | OCR (Tesseract, 300 dpi)
+10   | 0                | 1      | 1464      | OCR (Tesseract, 300 dpi)
+11   | 0                | 1      | 1848      | OCR (Tesseract, 300 dpi)
+12   | 0                | 1      | 1669      | OCR (Tesseract, 300 dpi)
+13   | 0                | 1      | 1670      | OCR (Tesseract, 300 dpi)
+14   | 0                | 1      | 1475      | OCR (Tesseract, 300 dpi)
+Total characters: 20729
+
+
+========== STEP 2: CLEAN ==========
+Characters before cleaning: 20729
+Characters after cleaning : 20409
+Method                      | Count
+Whitespace Removal          | 14
+Header and Footer Removal   | 14
+Page Number Removal         | 6
+Duplicate Text Removal      | 4
+Text Normalization          | 8
+--- Sample BEFORE (page 1, first 300 characters) ---
+Graph Fundamentals 12
+
+1.3 Terminology
+
+Everything below refers to G1.
+
+Vertex (plural vertices): a single item. Also called a node.
+
+Edge: a connection. We write it 1-2 for undirected and 1->2 for directed.
+
+Adjacent: two vertices joined by an edge. 1 and 2 are adjacent. 1 and 3 are not.
+Neighbour:
+--- Sample AFTER (page 1, first 300 characters) ---
+1.3 Terminology
+
+Everything below refers to G1.
+
+Vertex (plural vertices): a single item. Also called a node.
+
+Edge: a connection. We write it 1-2 for undirected and 1->2 for directed.
+
+Adjacent: two vertices joined by an edge. 1 and 2 are adjacent. 1 and 3 are not.
+Neighbour: same thing from one ve
+
+
+========== STEP 3: CHUNK (SEMANTIC CHUNKING) ==========
+Method               : Semantic Chunking (SBERT adjacent sentence cosine similarity)
+Similarity model     : all-MiniLM-L6-v2
+Breakpoint threshold : 0.2500 (25th percentile cosine similarity)
+Total chunks created : 53
+Chunk length (chars) : avg=379.7, min=141, max=857
+Chunk ID   | Page | Sentences | Chars | Preview
+chunk_0001 | 1    | 7         | 262   | 1.3 Terminology Everything below refers to G1. Vertex (plural...
+chunk_0002 | 1    | 4         | 294   | Neighbour: same thing from one vertex's point of view. The ne...
+chunk_0003 | 1    | 3         | 251   | ForGl:2+4+2+3+2+1+1+1=16=2% 8. Useful for checking that you r...
+chunk_0004 | 1    | 9         | 430   | Repeats allowed. Path: a walk with no repeated vertex. 1 - 2 ...
+chunk_0005 | 1    | 5         | 399   | Simple graph: no self loops (an edge from a vertex to itself)...
+chunk_0006 | 1    | 5         | 362   | This decides your representation, as Part 2 explains. 1.4 Dir...
+chunk_0007 | 2    | 5         | 302   | Representing Graphs in C++ Adjacency lists, matrices, edge li...
+chunk_0008 | 2    | 7         | 474   | There are three standard choices. In competitive programming ...
+... (45 additional semantic chunks indexed across pages 1-14)
+
+
+========== STEP 4: EMBED (SENTENCE TRANSFORMERS) ==========
+Embedding model      : sentence-transformers/all-MiniLM-L6-v2
+Chunks embedded      : 53
+Embedding dimension  : 384
+L2 normalized        : True (sample norm = 1.0000)
+Sample vector (chunk_0001, first 8 dims): [+0.0075, -0.0682, -0.0375, +0.0320, -0.0468, -0.0150, +0.0257, -0.0114]
+
+
+========== STEP 5: VECTOR STORE (CHROMADB) ==========
+Vector store         : ChromaDB (PersistentClient, fresh build)
+Persist directory    : chroma_db
+Collection name      : graphs_rag_chunks
+Distance metric      : cosine
+Metadata fields      : page, source, sentences, chars
+Vectors stored       : 53
+
+
+========== STEP 6: RETRIEVE (HYBRID SEARCH: BM25 + DENSE + RRF) ==========
+Sparse retriever     : BM25Okapi (rank-bm25)
+Dense retriever      : ChromaDB cosine similarity (all-MiniLM-L6-v2)
+Fusion algorithm     : Reciprocal Rank Fusion (RRF, k=60)
+Top K returned       : 3 chunks per query
+
+--- Demo Q1: Every road in my city network has a travel cost of either 0 or 1. How can I find shortest paths faster than Dijkstra without using a heap? ---
+Rank | Chunk ID   | Page | Dense Rank | Dense Sim | BM25 Rank | RRF Score | Preview
+1    | chunk_0038 | 10   | 1          | 0.4995    | 2         | 0.03252   | 11.3 2. Weights 0 and 1: 0-1 BFS Suppose every edge cos...
+2    | chunk_0035 | 10   | 2          | 0.4961    | 1         | 0.03252   | Shortest Paths BFS, 0-1 BFS, Dijkstra, Bellman-Ford, Fl...
+3    | chunk_0032 | 9    | 4          | 0.4165    | 4         | 0.03125   | Minimum Spanning Tree Kruskal and Prim 10.1 The problem...
+
+--- Demo Q2: I want to detect single critical edges (bridges) and critical vertices (articulation points) in an undirected graph using DFS tin and low values. What exact inequality tests each one and why do > and >= differ? ---
+Rank | Chunk ID   | Page | Dense Rank | Dense Sim | BM25 Rank | RRF Score | Preview
+1    | chunk_0049 | 13   | 1          | 0.5014    | 1         | 0.03279   | Time O(n + m), space O(n). Multiple edges caveat: if (v...
+2    | chunk_0048 | 13   | 3          | 0.4314    | 2         | 0.03200   | if (v == p) continue; for if (vis[v]) low[u] = } else {...
+3    | chunk_0047 | 13   | 2          | 0.4792    | 4         | 0.03175   | isolates that subtree. A back edge is never a bridge, b...
+
+--- Demo Q3: How do I implement Dinic's maximum flow algorithm using level graphs and blocking flows, and what is its O(V^2 E) worst-case proof? ---
+Rank | Chunk ID   | Page | Dense Rank | Dense Sim | BM25 Rank | RRF Score | Preview
+1    | chunk_0020 | 5    | 2          | 0.4226    | 7         | 0.03105   | Otherwise union them. That is Part 9, and it is the met...
+2    | chunk_0049 | 13   | 1          | 0.4689    | 10        | 0.03068   | Time O(n + m), space O(n). Multiple edges caveat: if (v...
+3    | chunk_0043 | 11   | 8          | 0.3645    | 5         | 0.03009   | - Path reconstruction: keep nxt [i] [j], the first vert...
+
+--- Instructor Q4: Once a tree is rooted and binary lifting is precomputed, how do you compute the shortest distance between two vertices u and v using their LCA? ---
+Rank | Chunk ID   | Page | Dense Rank | Dense Sim | BM25 Rank | RRF Score | Preview
+1    | chunk_0045 | 12   | 1          | 0.7101    | 1         | 0.03279   | Use method 1 in a contest, it is shorter and hard to ge...
+2    | chunk_0046 | 12   | 3          | 0.4264    | 5         | 0.03126   | 12.6.1 Binary lifting Precompute up[v] [k], the ancesto...
+3    | chunk_0014 | 4    | 6          | 0.3833    | 4         | 0.03078   | Breadth First Search Shortest paths in unweighted graph...
+
+
+========== STEP 7: GENERATE ANSWER (CONTEXT-ONLY + CITATION + REFUSAL) ==========
+Generator mode       : none (best passage returned as the answer)
+Guardrails           : Context-only grounding | Mandatory [Page X] citation | Out-of-doc refusal
+
+[Demo Q1] Question : Every road in my city network has a travel cost of either 0 or 1. How can I find shortest paths faster than Dijkstra without using a heap?
+Status   : ANSWERED (Cited: Page 10) | Max Dense Sim: 0.4995 | Term Coverage: 69.23%
+Answer   : Weights 0 and 1: 0-1 BFS Suppose every edge costs 0 or 1. Dijkstra would work but carries a log factor. There is a better way. Idea: keep the queue sorted by distance without a heap. [Page 10]
+
+[Demo Q2] Question : I want to detect single critical edges (bridges) and critical vertices (articulation points) in an undirected graph using DFS tin and low values. What exact inequality tests each one and why do > and >= differ?
+Status   : ANSWERED (Cited: Page 13) | Max Dense Sim: 0.5014 | Term Coverage: 45.00%
+Answer   : Multiple edges caveat: if (v == p) continue; skips all edges to the parent, so a double edge between u and v is wrongly treated as a single one, and the algorithm reports a bridge that is not one. If the input may have multi-edges, skip by edge id instead of by vertex. 13.4 Articulation points An articulation point (cut vertex) is a vertex whose removal increases the number of components. Two rules, because the root of the DFS is special: - For a non-root vertex u: it is an articulation point if it has a child v with low[v] >= tin[u]. [Page 13]
+
+[Demo Q3] Question : How do I implement Dinic's maximum flow algorithm using level graphs and blocking flows, and what is its O(V^2 E) worst-case proof?
+Status   : REFUSED (Not in document) | Max Dense Sim: 0.4689 | Term Coverage: 25.00%
+Answer   : REFUSAL: I cannot answer this question because the requested information is not present in the provided document.
+
+[Instructor Q4] Question : Once a tree is rooted and binary lifting is precomputed, how do you compute the shortest distance between two vertices u and v using their LCA?
+Status   : ANSWERED (Cited: Page 12) | Max Dense Sim: 0.7101 | Term Coverage: 100.00%
+Answer   : 12.6 LCA and distances The lowest common ancestor of u and v, once the tree is rooted, is the deepest vertex that is an ancestor of both. In our tree, LCA(4, 8) = 2andLCA(7, 9) = 1. The reason it matters: dist(u, v) = dep[u] + depl[v] - 2 * dep[LCA(u, v)] Check: dist(4, 8) = 2 + 3 - 2 * dep[2] = 2 + 3 - 2 = 3, and indeed the pathis 4 - 2 - 5 - 8. Once you can compute LCA in O(log n), you can answer path queries between arbitrary vertices, which is the workhorse of tree problems. [Page 12]
+
+
+========== STEP 8: EVALUATION (K = 3) ==========
+Golden test set      : golden_test_set.csv (15 questions: 10 answerable, 5 to refuse)
+Detailed CSV saved   : results.csv
+
+Pipeline                                     | Hit Rate@3 | MRR@3    | Ans Correct | Faithful | Refusal Rate
+-----------------------------------------------------------------------------------------------------------
+A. Naive RAG Baseline (Top-3 Dense)          | 1.0000     | 1.0000   | 0.5055      | 0.8667   | 0.6000      
+B. Required Pipeline (Hybrid BM25+Dense+RRF) | 1.0000     | 1.0000   | 0.5859      | 1.0000   | 1.0000      
+
+--- Per-Question Comparison (Pipeline A vs Pipeline B) ---
+QID | Type   | A:Hit | A:MRR | A:Refused | B:Hit | B:MRR | B:Refused | B:Top-3 Pages
+Q01 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [1,1,1]
+Q02 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [10,10,4]
+Q03 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [5,3,5]
+Q04 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [6,9,6]
+Q05 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [7,7,10]
+Q06 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [8,11,8]
+Q07 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [9,9,10]
+Q08 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [11,10,10]
+Q09 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [12,14,12]
+Q10 | ANSWER | 1.0   | 1.00  | False     | 1.0   | 1.00  | False     | [13,14,13]
+Q11 | REFUSE | -     | -     | True      | -     | -     | True      | [4,5,1]
+Q12 | REFUSE | -     | -     | False     | -     | -     | True      | [14,13,10]
+Q13 | REFUSE | -     | -     | True      | -     | -     | True      | [4,1,7]
+Q14 | REFUSE | -     | -     | True      | -     | -     | True      | [4,2,3]
+Q15 | REFUSE | -     | -     | False     | -     | -     | True      | [3,8,3]
